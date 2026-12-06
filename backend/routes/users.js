@@ -1,9 +1,10 @@
+const bcrypt = require('bcrypt')
 const express = require('express')
 const router = express.Router()
 
 const User = require('../models/users')
 
-router.post('/', async (req, res) => {
+router.post('/register', async (req, res) => {
   const { name, email, password, deliveryAddress } = req.body
   const user = await User.findOne({ email })
 
@@ -13,10 +14,12 @@ router.post('/', async (req, res) => {
     })
   }
 
+  const hashedPass = await bcrypt.hash(password, 10)
+
   const newUser = new User({
     name,
     email,
-    password,
+    password: hashedPass,
     deliveryAddress
   })
 
